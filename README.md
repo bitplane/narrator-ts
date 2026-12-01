@@ -78,6 +78,26 @@ fields. `npm run say` with no arguments prints them.
 
 Every tool under `tools/` takes `--help`.
 
+## Text
+
+`translator.library` reads digits one at a time and drops every symbol:
+`£20` comes out as "two zero". `narrator-ts/text` writes such things out
+first. It's an addition, not Amiga behaviour, so `translate()` doesn't call it:
+
+```ts
+import { normalise } from 'narrator-ts/text'
+
+normalise('It costs £20, from 9:30am on 2024-03-15.')
+// 'It costs twenty pounds, from nine thirty ay em on March fifteenth, twenty twenty four.'
+```
+
+It handles numbers, ordinals, years, decimals, money ($ £ € ¥), times, ISO
+dates, units, percentages, ranges, phone numbers, emails, URLs, acronyms,
+symbols and the abbreviations whose full stops would end a sentence, then
+folds the rest to ASCII, accents stripped. `npm run say -- --expand` uses it.
+`fixtures/corpus/expand.tsv` is the specification, and narrator.device's
+Kotlin port is tested against the same file.
+
 ## AROS resource export
 
 Create the versioned IFF resource consumed by AROS `translator.library`,

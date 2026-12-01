@@ -54,6 +54,10 @@
       "types": "./dist/translator/index.d.ts",
       "default": "./dist/translator/index.js"
     },
+    "./text": {
+      "types": "./dist/text/index.d.ts",
+      "default": "./dist/text/index.js"
+    },
     "./aros-resource": {
       "types": "./dist/aros-resource/index.d.ts",
       "default": "./dist/aros-resource/index.js"

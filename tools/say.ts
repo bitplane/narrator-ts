@@ -19,6 +19,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { render } from '../src/narrator/render.js'
 import { synthesize } from '../src/narrator/speak.js'
 import { audioPeriod, PAL_CLOCK, renderTables, voiceFrom, type VoiceData } from '../src/narrator/voice.ts'
+import { normalise } from '../src/text/index.js'
 import { translate } from '../src/translator/translate.js'
 import type { TranslatorTables } from '../src/translator/types.js'
 
@@ -74,7 +75,7 @@ function main(): void {
   for (const [i, a] of argv.entries()) {
     if (a.startsWith('-')) {
       consumed.add(i)
-      if (a !== '--mouths') consumed.add(i + 1)
+      if (a !== '--mouths' && a !== '--expand') consumed.add(i + 1)
     }
   }
   const text = argv.filter((_, i) => !consumed.has(i)).join(' ')
@@ -88,6 +89,7 @@ function main(): void {
     console.error('  --sex 0|1     0 male, 1 female')
     console.error('  --mode 0|1    1 is the monotone robot voice')
     console.error('  --mouths      also report the lip-sync stream')
+    console.error('  --expand      write out numbers, money and symbols first (not Amiga behaviour)')
     console.error('  -V <version>  an extracted Amiga voice instead of the free one')
     process.exit(2)
   }
@@ -115,7 +117,7 @@ function main(): void {
       process.exit(1)
     }
     const rules = JSON.parse(readFileSync(rulePath, 'utf8')) as TranslatorTables
-    const t = translate(text, rules)
+    const t = translate(argv.includes('--expand') ? normalise(text) : text, rules)
     if (t.rc !== 0) {
       console.error(`translator returned ${t.rc} for ${JSON.stringify(text)}`)
       process.exit(1)
